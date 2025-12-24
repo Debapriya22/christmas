@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Christmas Miracle for Apoorva 🎄</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+        body, html {
+            margin: 0; padding: 0;
+            overflow: hidden; 
+            background: #000;
+            color: #fff;
+            font-family: 'Playfair Display', serif;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        #snow-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .section {
+            height: 100vh;
+            width: 100vw;
+            position: absolute;
+            top: 0; left: 0;
+            display: none; 
+            align-items: center;
+            justify-content: center;
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-size: 100% 100%;
+        }
+
+        /* RELATIVE PATHS (No starting slash) */
+        #north-pole { background-image: url('assets/bg1.png'); }
+        #rooftop { background-image: url('assets/bg2.png'); }
+        #bedroom { background-image: url('assets/bg3.png'); }
+
+        .overlay-content {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.08); 
+            padding: 40px;
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            max-width: 85%;
+            width: 500px;
+        }
+
+        h1 { 
+            font-family: 'Dancing Script', cursive; 
+            font-size: clamp(2.2rem, 8vw, 4rem); 
+            color: rgba(241, 196, 15, 0.95);
+            margin-bottom: 15px; 
+            text-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        p { font-size: clamp(0.9rem, 4vw, 1.2rem); line-height: 1.6; color: rgba(255, 255, 255, 0.85); }
+        .gift-box { font-size: 80px; cursor: pointer; filter: drop-shadow(0 0 15px gold); transition: 0.5s; }
+
+        .letter-popup {
+            display: none; position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); background: rgba(255, 255, 255, 0.15); 
+            backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            color: #000; padding: 40px; width: 85%; max-width: 450px;
+            border-radius: 15px; z-index: 2000; font-family: 'Dancing Script', cursive;
+            font-size: clamp(1.3rem, 5vw, 1.6rem); text-align: center; border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-btn { 
+            display: inline-block; margin-top: 20px; padding: 12px 30px;
+            background: #f1c40f; color: black; border: none; cursor: pointer;
+            border-radius: 50px; font-family: sans-serif; font-weight: bold;
+            transition: 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="snow-canvas"></canvas>
+
+    <section id="north-pole" class="section">
+        <div class="overlay-content">
+            <h1>Wake up, Santa!</h1>
+            <p>The Elves are banging on the door! 🚪🥁<br>
+            It's time to deliver the most important gift of the year.</p>
+            <button class="nav-btn" onclick="nextSection('rooftop')">Follow Santa's Sleigh 🛷</button>
+        </div>
+    </section>
+
+    <section id="rooftop" class="section">
+        <div class="overlay-content">
+            <h1>Landing on the Roof</h1>
+            <p>The reindeer have landed silently on a rooftop... ❄️<br>
+            Santa is dropping a special surprise right now!</p>
+            <button class="nav-btn" onclick="nextSection('bedroom')">jaldi utho cutie gift aya hai🎁</button>
+        </div>
+    </section>
+
+    <section id="bedroom" class="section">
+        <div class="overlay-content">
+            <h1>Merry Christmas, Apoorva!💕🎄</h1>
+            <p>You wake up to find a soft, warm companion waiting for you...</p>
+            <div class="gift-box" onclick="openLetter()">🧸</div>
+            <p style="color: rgba(255,255,255,0.7);">(Click the Teddy to read your note)</p>
+        </div>
+    </section>
+
+    <div id="letter" class="letter-popup">
+        <h2 style="color: #000; margin-top: 0;">My Dearest Bestie,</h2>
+        <p style="color: #000;">
+            Hold this bear tight whenever you need me—whether you're feeling brave, scared, lonely, or simply missing a hug. 
+            Its little arms hold my care, its softness holds my love, and its heart holds our best memories together. <br><br>
+            You are my proudest achievement, my favorite chapter, and my bestie forever. 🐻💖
+        </p>
+        <p style="text-align: right; font-size: 1.2rem; color: #000; margin-top: 15px;">
+            Your Sabse Pyara Dost,<br>Your Secret Santa 🎅❤️
+        </p>
+        <button class="nav-btn" onclick="closeLetter()" style="background: #000; color: #fff;">Deb 🤭🫂❤️</button>
+    </div>
+
+    <script>
+        // --- 1. CRITICAL: IMAGE PRELOADER FOR DOUBLE-CLICK ---
+        const images = ['assets/bg1.png', 'assets/bg2.png', 'assets/bg3.png'];
+        let loadedCount = 0;
+
+        images.forEach(src => {
+            const img = new Image();
+            img.src = src;
+            img.onload = () => {
+                loadedCount++;
+                if (loadedCount === images.length) {
+                    // Start the show only when all images are ready
+                    document.getElementById('north-pole').style.display = 'flex';
+                }
+            };
+            img.onerror = () => {
+                console.error("Could not find image at: " + src);
+                // Fallback: show anyway so the text is visible
+                document.getElementById('north-pole').style.display = 'flex';
+            };
+        });
+
+        function nextSection(id) {
+            const current = document.querySelector('.section[style*="display: flex"]');
+            const next = document.getElementById(id);
+            gsap.to(current, { opacity: 0, duration: 0.8, onComplete: () => {
+                current.style.display = 'none';
+                next.style.display = 'flex';
+                next.style.opacity = 0;
+                gsap.to(next, { opacity: 1, duration: 0.8 });
+            }});
+        }
+
+        function openLetter() {
+            document.getElementById('letter').style.display = 'block';
+            gsap.fromTo("#letter", {scale: 0.8, opacity: 0}, {scale: 1, opacity: 1, duration: 0.5});
+        }
+
+        function closeLetter() {
+            gsap.to("#letter", { opacity: 0, scale: 0.8, duration: 0.3, onComplete: () => {
+                document.getElementById('letter').style.display = 'none';
+            }});
+        }
+
+        // Snow animation
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        let particles = [];
+        for(let i = 0; i < 150; i++) {
+            particles.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, radius: Math.random() * 3 + 1, speed: Math.random() * 1 + 0.5 });
+        }
+        function drawSnow() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "white"; ctx.beginPath();
+            for(let p of particles) {
+                ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2, true);
+                p.y += p.speed; if(p.y > canvas.height) p.y = -10;
+            }
+            ctx.fill(); requestAnimationFrame(drawSnow);
+        }
+        drawSnow();
+        window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+    </script>
+</body>
+</html>
